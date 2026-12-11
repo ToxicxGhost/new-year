@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy New Year, My Love</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Dancing+Script:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #060714;
+      --bg-mid: #10122e;
+      --blue-tulip: #3b82f6;
+      --purple-tulip: #9333ea;
+      --gold-accent: #f6d365;
+      --glass-bg: rgba(13, 15, 38, 0.72);
+      --glass-border: rgba(167, 139, 250, 0.28);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 20%, #161942 0%, #090a1f 55%, #04050e 100%);
+      color: #f4f3ff;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    canvas#backdrop {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .page-wrapper {
+      position: relative;
+      z-index: 5;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 36px 20px 175px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+
+    header.hero {
+      text-align: center;
+      animation: fadeDown 1.1s ease-out;
+    }
+
+    .year-pill {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(147, 51, 234, 0.18);
+      border: 1px solid rgba(192, 132, 252, 0.4);
+      color: #d8b4fe;
+      font-size: 12px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(2.4rem, 5vw, 4.1rem);
+      font-weight: 700;
+      line-height: 1.08;
+      background: linear-gradient(120deg, #e0e7ff 10%, #c084fc 50%, #93c5fd 90%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 32px rgba(147, 51, 234, 0.25);
+    }
+
+    .main-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 860px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 28px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Personal Letter Card */
+    .letter-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(167, 139, 250, 0.18);
+      padding-bottom: 12px;
+    }
+
+    .letter-to {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.9rem;
+      color: #c4b5fd;
+    }
+
+    .letter-body {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.32rem;
+      line-height: 1.72;
+      color: #ede9fe;
+      white-space: pre-wrap;
+      min-height: 210px;
+    }
+
+    .letter-sign {
+      margin-top: 20px;
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.75rem;
+      color: #93c5fd;
+      text-align: right;
+    }
+
+    /* Memories (Photos + Videos) Card */
+    .media-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 16px;
+      overflow: hidden;
+      background: rgba(6, 8, 22, 0.85);
+      border: 1px solid rgba(96, 165, 250, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .media-stage img,
+    .media-stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 16px;
+      animation: softZoom 0.8s ease;
+    }
+
+    .media-placeholder {
+      text-align: center;
+      padding: 24px;
+      color: #a5b4fc;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .media-caption {
+      margin-top: 14px;
+      text-align: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.18rem;
+      color: #cbd5e1;
+      min-height: 28px;
+    }
+
+    .media-nav {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pill-btn {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.28), rgba(147, 51, 234, 0.32));
+      color: #e0e7ff;
+      border: 1px solid rgba(167, 139, 250, 0.45);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .pill-btn:hover {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.5), rgba(147, 51, 234, 0.55));
+      transform: translateY(-1px);
+    }
+
+    /* Floating Bottom-Right Setup Bar */
+    .toolbar {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 30;
+      display: flex;
+      gap: 8px;
+      opacity: 0.45;
+      transition: opacity 0.25s;
+    }
+
+    .toolbar:hover {
+      opacity: 1;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    /* Modal to edit your personal message live */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 4, 14, 0.8);
+      backdrop-filter: blur(8px);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-box {
+      background: #0f112b;
+      border: 1px solid rgba(167, 139, 250, 0.4);
+      border-radius: 20px;
+      padding: 24px;
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-box h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.6rem;
+      color: #d8b4fe;
+    }
+
+    .modal-box input,
+    .modal-box textarea {
+      width: 100%;
+      background: rgba(6, 7, 20, 0.85);
+      border: 1px solid rgba(147, 51, 234, 0.4);
+      border-radius: 12px;
+      padding: 12px;
+      color: #f4f3ff;
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    .modal-box textarea {
+      min-height: 150px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes softZoom {
+      from { opacity: 0.2; transform: scale(1.03); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Animated Starry Sky, Fireworks & Blooming Blue/Purple Tulips -->
+  <canvas id="backdrop"></canvas>
+
+  <!-- Subtle Setup Controls (Top Right) -->
+  <div class="toolbar">
+    <label class="pill-btn" for="mediaUpload">+ Add Photos / Videos</label>
+    <input type="file" id="mediaUpload" accept="image/*,video/*" multiple>
+    <button class="pill-btn" id="editMsgBtn">Edit My Note</button>
+    <button class="pill-btn" id="fireworkBtn">Launch Fireworks</button>
+  </div>
+
+  <div class="page-wrapper">
+    <header class="hero">
+      <div class="year-pill">Welcome 2027</div>
+      <h1>Happy New Year, My Love</h1>
+    </header>
+
+    <div class="main-grid">
+      <!-- Left Card: Your Personal Handwritten-Style Note -->
+      <section class="card">
+        <div>
+          <div class="letter-header">
+            <span class="letter-to" id="recipientDisplay">To my favorite person,</span>
+          </div>
+          <div class="letter-body" id="messageDisplay"></div>
+        </div>
+        <div class="letter-sign" id="signatureDisplay">Forever yours ❤️</div>
+      </section>
+
+      <!-- Right Card: Photos & Videos Memory Reel -->
+      <section class="card">
+        <div class="media-stage" id="mediaStage">
+          <div class="media-placeholder">
+            Blue & purple tulips are blooming below for you.<br><br>
+            Click <strong>"+ Add Photos / Videos"</strong> at the top right (or add your files in the code) to showcase your favorite moments together.
+          </div>
+        </div>
+        <div class="media-caption" id="mediaCaption">Every moment with you is my favorite memory</div>
+        <div class="media-nav" id="mediaNav" style="display:none;">
+          <button class="pill-btn" id="prevMedia">← Prev</button>
+          <span id="mediaCounter" style="font-size: 13px; color: #a5b4fc;">1 / 1</span>
+          <button class="pill-btn" id="nextMedia">Next →</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Live Note Editor Modal -->
+  <div class="modal-backdrop" id="editorModal">
+    <div class="modal-box">
+      <h3>Write Your Personal New Year Note</h3>
+      <input type="text" id="inputRecipient" placeholder="To (e.g., To my love,)">
+      <textarea id="inputMessage" placeholder="Write your personal message here..."></textarea>
+      <input type="text" id="inputSignature" placeholder="Sign off (e.g., Forever yours)">
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="pill-btn" id="closeModalBtn">Cancel</button>
+        <button class="pill-btn" id="saveModalBtn">Save & Replay Note</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =====================================================================
+    //  1. PERSONALIZE YOUR MESSAGE & MEDIA FILES HERE BEFORE DEPLOYING
+    // =====================================================================
+    let PERSONAL_RECIPIENT = "To my love,";
+    let PERSONAL_MESSAGE =
+`As another year comes to a close and a brand-new chapter begins, I just wanted to remind you how deeply grateful I am to have you in my life.
+
+Every laugh, every late-night talk, and every quiet moment we shared this past year became my favorite memory. Like these blue and purple tulips blooming into the new year, my love for you only grows stronger with every passing day.
+
+Here is to new adventures, endless happiness, and walking into 2027 hand in hand.`;
+    let PERSONAL_SIGNATURE = "Always & forever yours ❤️";
+
+    // Put your photos & videos in the SAME folder as index.html on Vercel,
+    // then list them here so they load automatically when she/he opens the link!
+    const DEFAULT_MEDIA = [
+      // { src: "photo1.jpg", type: "image", caption: "One of my favorite days with you" },
+      // { src: "video1.mp4", type: "video", caption: "Laughing together into the new year" },
+      // { src: "photo2.png", type: "image", caption: "My favorite smile" }
+    ];
+    // =====================================================================
+
+    // Typewriter effect for your personal message
+    const recipientEl = document.getElementById("recipientDisplay");
+    const messageEl = document.getElementById("messageDisplay");
+    const signatureEl = document.getElementById("signatureDisplay");
+    let typeTimer = null;
+
+    function playPersonalLetter() {
+      if (typeTimer) clearInterval(typeTimer);
+      recipientEl.textContent = PERSONAL_RECIPIENT;
+      signatureEl.textContent = PERSONAL_SIGNATURE;
+      messageEl.textContent = "";
+
+      let i = 0;
+      typeTimer = setInterval(() => {
+        messageEl.textContent += PERSONAL_MESSAGE.charAt(i);
+        i++;
+        if (i >= PERSONAL_MESSAGE.length) {
+          clearInterval(typeTimer);
+        }
+      }, 24);
+    }
+
+    playPersonalLetter();
+
+    // Live Note Editor Modal
+    const editorModal = document.getElementById("editorModal");
+    document.getElementById("editMsgBtn").addEventListener("click", () => {
+      document.getElementById("inputRecipient").value = PERSONAL_RECIPIENT;
+      document.getElementById("inputMessage").value = PERSONAL_MESSAGE;
+      document.getElementById("inputSignature").value = PERSONAL_SIGNATURE;
+      editorModal.style.display = "flex";
+    });
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      editorModal.style.display = "none";
+    });
+    document.getElementById("saveModalBtn").addEventListener("click", () => {
+      PERSONAL_RECIPIENT = document.getElementById("inputRecipient").value || PERSONAL_RECIPIENT;
+      PERSONAL_MESSAGE = document.getElementById("inputMessage").value || PERSONAL_MESSAGE;
+      PERSONAL_SIGNATURE = document.getElementById("inputSignature").value || PERSONAL_SIGNATURE;
+      editorModal.style.display = "none";
+      playPersonalLetter();
+    });
+
+    // =====================================================================
+    //  2. PHOTOS & VIDEOS GALLERY CONTROLLER
+    // =====================================================================
+    let mediaItems = [...DEFAULT_MEDIA];
+    let currentIdx = 0;
+    const mediaStage = document.getElementById("mediaStage");
+    const mediaCaption = document.getElementById("mediaCaption");
+    const mediaNav = document.getElementById("mediaNav");
+    const mediaCounter = document.getElementById("mediaCounter");
+
+    function renderMediaItem(idx) {
+      if (!mediaItems.length) return;
+      currentIdx = (idx + mediaItems.length) % mediaItems.length;
+      const item = mediaItems[currentIdx];
+
+      mediaStage.innerHTML = "";
+      if (item.type === "video") {
+        const vid = document.createElement("video");
+        vid.src = item.src;
+        vid.autoplay = true;
+        vid.loop = true;
+        vid.muted = false;
+        vid.controls = true;
+        vid.playsInline = true;
+        mediaStage.appendChild(vid);
+      } else {
+        const img = document.createElement("img");
+        img.src = item.src;
+        img.alt = item.caption || "Our memory";
+        mediaStage.appendChild(img);
+      }
+
+      mediaCaption.textContent = item.caption || "Happy New Year, my love";
+      mediaNav.style.display = mediaItems.length > 1 ? "flex" : "none";
+      mediaCounter.textContent = `${currentIdx + 1} / ${mediaItems.length}`;
+    }
+
+    if (mediaItems.length > 0) {
+      renderMediaItem(0);
+    }
+
+    document.getElementById("prevMedia").addEventListener("click", () => renderMediaItem(currentIdx - 1));
+    document.getElementById("nextMedia").addEventListener("click", () => renderMediaItem(currentIdx + 1));
+
+    document.getElementById("mediaUpload").addEventListener("change", (e) => {
+      const files = Array.from(e.target.files);
+      if (!files.length) return;
+      mediaItems = files.map((file, idx) => ({
+        src: URL.createObjectURL(file),
+        type: file.type.startsWith("video/") ? "video" : "image",
+        caption: `Memory #${idx + 1} — Into the New Year with you`
+      }));
+      renderMediaItem(0);
+      spawnFirework(width * 0.5, height * 0.28);
+    });
+
+    // =====================================================================
+    //  3. BOTANICAL BLUE & PURPLE TULIPS + STARRY FIREWORKS CANVAS
+    // =====================================================================
+    const canvas = document.getElementById("backdrop");
+    const ctx = canvas.getContext("2d");
+    let width, height, dpr;
+
+    let stars = [];
+    let tulips = [];
+    let fireworks = [];
+    let floatingPetals = [];
+
+    function resizeCanvas() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      buildGarden();
+    }
+
+    function buildGarden() {
+      // Twinkling stars
+      stars = Array.from({ length: 95 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height * 0.72,
+        r: Math.random() * 1.6 + 0.4,
+        phase: Math.random() * Math.PI * 2
+      }));
+
+      // Row of blooming sapphire-blue and royal-purple tulips along the bottom
+      const count = Math.max(9, Math.floor(width / 82));
+      tulips = [];
+      for (let i = 0; i < count; i++) {
+        const frac = (i + 0.5) / count;
+        const isBlue = i % 2 === 0;
+        tulips.push({
+          x: frac * width + (Math.random() - 0.5) * 24,
+          stemHeight: 115 + Math.random() * 68,
+          scale: 0.85 + Math.random() * 0.35,
+          phase: Math.random() * Math.PI * 2,
+          bloomDelay: i * 0.08,
+          // Rich sapphire blue vs royal violet/purple palettes
+          palette: isBlue
+            ? { outer: "#1d4ed8", mid: "#3b82f6", inner: "#93c5fd", glow: "rgba(59, 130, 246, 0.35)" }
+            : { outer: "#6b21a8", mid: "#9333ea", inner: "#d8b4fe", glow: "rgba(168, 85, 247, 0.35)" }
+        });
+      }
+
+      // Gentle drifting blue & purple petals
+      floatingPetals = Array.from({ length: 22 }, (_, i) => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: -0.25 - Math.random() * 0.4,
+        size: 5 + Math.random() * 5,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.02,
+        color: i % 2 === 0 ? "rgba(96, 165, 250, 0.35)" : "rgba(192, 132, 252, 0.35)"
+      }));
+    }
+
+    function spawnFirework(x, y) {
+      const colors = ["#60a5fa", "#c084fc", "#f6d365", "#93c5fd", "#e879f9"];
+      const baseColor = colors[Math.floor(Math.random() * colors.length)];
+      const sparks = [];
+      for (let i = 0; i < 42; i++) {
+        const angle = (i / 42) * Math.PI * 2 + (Math.random() - 0.5) * 0.15;
+        const speed = 1.4 + Math.random() * 3.2;
+        sparks.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1.0,
+          color: i % 3 === 0 ? "#fde68a" : baseColor
+        });
+      }
+      fireworks.push(sparks);
+    }
+
+    document.getElementById("fireworkBtn").addEventListener("click", () => {
+      spawnFirework(width * (0.25 + Math.random() * 0.5), height * (0.15 + Math.random() * 0.25));
+    });
+
+    function drawTulip(t, bloomProgress, sway) {
+      if (bloomProgress <= 0.01) return;
+      const baseX = t.x;
+      const baseY = height + 8;
+      const currentH = t.stemHeight * bloomProgress;
+      const topX = baseX + sway * 18 * bloomProgress;
+      const topY = baseY - currentH;
+
+      // 1. Curved botanical stem
+      ctx.save();
+      ctx.strokeStyle = "#15803d";
+      ctx.lineWidth = 4 * t.scale;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(baseX, baseY);
+      ctx.quadraticCurveTo(baseX + sway * 6, baseY - currentH * 0.5, topX, topY);
+      ctx.stroke();
+
+      // 2. Gracefully arching tulip leaves
+      const leafProgress = Math.max(0, Math.min(1, (bloomProgress - 0.2) / 0.8));
+      if (leafProgress > 0) {
+        ctx.fillStyle = "#166534";
+        // Left leaf
+        ctx.beginPath();
+        ctx.moveTo(baseX, baseY - 12);
+        ctx.quadraticCurveTo(
+          baseX - 38 * t.scale * leafProgress + sway * 8,
+          baseY - currentH * 0.52,
+          baseX - 18 * t.scale * leafProgress + sway * 12,
+          baseY - currentH * 0.72
+        );
+        ctx.quadraticCurveTo(baseX - 8 * t.scale, baseY - currentH * 0.35, baseX, baseY - 8);
+        ctx.fill();
+
+        // Right leaf
+        ctx.fillStyle = "#15803d";
+        ctx.beginPath();
+        ctx.moveTo(baseX, baseY - 18);
+        ctx.quadraticCurveTo(
+          baseX + 36 * t.scale * leafProgress + sway * 8,
+          baseY - currentH * 0.48,
+          baseX + 16 * t.scale * leafProgress + sway * 12,
+          baseY - currentH * 0.68
+        );
+        ctx.quadraticCurveTo(baseX + 8 * t.scale, baseY - currentH * 0.32, baseX, baseY - 14);
+        ctx.fill();
+      }
+
+      // 3. Layered Blue / Purple Tulip Cup
+      const flowerScale = t.scale * Math.max(0.1, bloomProgress);
+      ctx.translate(topX, topY);
+      ctx.rotate(sway * 0.18);
+      ctx.scale(flowerScale, flowerScale);
+
+      // Soft ambient glow behind the bloom
+      const glow = ctx.createRadialGradient(0, -18, 4, 0, -18, 44);
+      glow.addColorStop(0, t.palette.glow);
+      glow.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, -18, 44, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Back/Inner highlight petal
+      ctx.fillStyle = t.palette.inner;
+      ctx.beginPath();
+      ctx.moveTo(0, 2);
+      ctx.bezierCurveTo(-14, -10, -10, -34, 0, -42);
+      ctx.bezierCurveTo(10, -34, 14, -10, 0, 2);
+      ctx.fill();
+
+      // Left outer petal
+      ctx.fillStyle = t.palette.outer;
+      ctx.beginPath();
+      ctx.moveTo(-2, 4);
+      ctx.bezierCurveTo(-24, -4, -22, -28, -8, -38);
+      ctx.bezierCurveTo(-2, -26, -2, -10, -2, 4);
+      ctx.fill();
+
+      // Right outer petal
+      ctx.beginPath();
+      ctx.moveTo(2, 4);
+      ctx.bezierCurveTo(24, -4, 22, -28, 8, -38);
+      ctx.bezierCurveTo(2, -26, 2, -10, 2, 4);
+      ctx.fill();
+
+      // Center front petal (cupped tulip silhouette)
+      const petalGrad = ctx.createLinearGradient(0, -40, 0, 4);
+      petalGrad.addColorStop(0, t.palette.inner);
+      petalGrad.addColorStop(0.45, t.palette.mid);
+      petalGrad.addColorStop(1, t.palette.outer);
+      ctx.fillStyle = petalGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, 5);
+      ctx.bezierCurveTo(-17, -2, -15, -27, 0, -39);
+      ctx.bezierCurveTo(15, -27, 17, -2, 0, 5);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    let startTime = null;
+    let lastAutoFirework = 0;
+
+    function animate(now) {
+      if (!startTime) startTime = now;
+      const elapsed = (now - startTime) / 1000;
+
+      ctx.clearRect(0, 0, width, height);
+
+      // 1. Twinkling Stars
+      stars.forEach(s => {
+        const alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(elapsed * 2.2 + s.phase));
+        ctx.fillStyle = `rgba(224, 231, 255, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 2. Occasional Gentle New Year Fireworks
+      if (elapsed - lastAutoFirework > 3.6) {
+        lastAutoFirework = elapsed;
+        spawnFirework(width * (0.2 + Math.random() * 0.6), height * (0.12 + Math.random() * 0.24));
+      }
+
+      fireworks.forEach(sparks => {
+        sparks.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.03; // gentle gravity
+          p.life -= 0.016;
+          if (p.life > 0) {
+            ctx.globalAlpha = p.life;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+      });
+      ctx.globalAlpha = 1;
+      fireworks = fireworks
+        .map(sparks => sparks.filter(p => p.life > 0))
+        .filter(sparks => sparks.length > 0);
+
+      // 3. Drifting Blue & Purple Tulip Petals
+      floatingPetals.forEach(p => {
+        p.x += p.vx + Math.sin(elapsed + p.angle) * 0.25;
+        p.y += p.vy;
+        p.angle += p.spin;
+        if (p.y < -20) {
+          p.y = height + 10;
+          p.x = Math.random() * width;
+        }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // 4. Blooming Blue & Purple Tulips Garden
+      tulips.forEach(t => {
+        const rawBloom = Math.max(0, Math.min(1, (elapsed - t.bloomDelay) / 1.8));
+        const easeBloom = 1 - Math.pow(1 - rawBloom, 3);
+        const sway = Math.sin(elapsed * 1.3 + t.phase);
+        drawTulip(t, easeBloom, sway);
+      });
+
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

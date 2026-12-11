@@ -9,12 +9,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Dancing+Script:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-deep: #060714;
-      --bg-mid: #10122e;
       --blue-tulip: #3b82f6;
       --purple-tulip: #9333ea;
-      --gold-accent: #f6d365;
-      --glass-bg: rgba(13, 15, 38, 0.72);
+      --glass-bg: rgba(13, 15, 38, 0.74);
       --glass-border: rgba(167, 139, 250, 0.28);
     }
 
@@ -47,11 +44,11 @@
       z-index: 5;
       max-width: 1120px;
       margin: 0 auto;
-      padding: 36px 20px 175px;
+      padding: 36px 20px 185px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 28px;
+      gap: 24px;
     }
 
     header.hero {
@@ -83,6 +80,37 @@
       text-shadow: 0 0 32px rgba(147, 51, 234, 0.25);
     }
 
+    /* Embedded Spotify / YouTube Music Bar */
+    .music-dock {
+      width: 100%;
+      max-width: 540px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 10px 14px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .music-label {
+      font-size: 11.5px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #c4b5fd;
+    }
+
+    .music-dock iframe {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      display: block;
+    }
+
     .main-grid {
       width: 100%;
       display: grid;
@@ -110,7 +138,6 @@
       justify-content: space-between;
     }
 
-    /* Personal Letter Card */
     .letter-header {
       display: flex;
       justify-content: space-between;
@@ -143,7 +170,6 @@
       text-align: right;
     }
 
-    /* Memories (Photos + Videos) Card */
     .media-stage {
       position: relative;
       width: 100%;
@@ -209,19 +235,32 @@
       transform: translateY(-1px);
     }
 
-    /* Floating Bottom-Right Setup Bar */
-    .toolbar {
+    /* Hidden by default — ONLY visible when YOU open ?edit=true */
+    .creator-toolbar {
       position: fixed;
       top: 16px;
       right: 16px;
       z-index: 30;
-      display: flex;
+      display: none;
+      flex-wrap: wrap;
       gap: 8px;
-      opacity: 0.45;
-      transition: opacity 0.25s;
+      background: rgba(10, 12, 32, 0.85);
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      backdrop-filter: blur(10px);
     }
 
-    .toolbar:hover {
+    /* Public firework trigger button (subtle, view-only friendly) */
+    .public-firework-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 25;
+      opacity: 0.55;
+    }
+
+    .public-firework-btn:hover {
       opacity: 1;
     }
 
@@ -229,11 +268,11 @@
       display: none;
     }
 
-    /* Modal to edit your personal message live */
+    /* Creator Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(3, 4, 14, 0.8);
+      background: rgba(3, 4, 14, 0.84);
       backdrop-filter: blur(8px);
       z-index: 50;
       display: none;
@@ -244,38 +283,54 @@
 
     .modal-box {
       background: #0f112b;
-      border: 1px solid rgba(167, 139, 250, 0.4);
+      border: 1px solid rgba(167, 139, 250, 0.45);
       border-radius: 20px;
       padding: 24px;
       width: 100%;
-      max-width: 520px;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     .modal-box h3 {
       font-family: 'Cormorant Garamond', serif;
-      font-size: 1.6rem;
+      font-size: 1.65rem;
       color: #d8b4fe;
+    }
+
+    .modal-box label {
+      font-size: 12px;
+      color: #a5b4fc;
+      margin-top: 4px;
     }
 
     .modal-box input,
     .modal-box textarea {
       width: 100%;
-      background: rgba(6, 7, 20, 0.85);
+      background: rgba(6, 7, 20, 0.9);
       border: 1px solid rgba(147, 51, 234, 0.4);
       border-radius: 12px;
-      padding: 12px;
+      padding: 11px;
       color: #f4f3ff;
       font-family: inherit;
-      font-size: 14px;
+      font-size: 13.5px;
     }
 
     .modal-box textarea {
-      min-height: 150px;
+      min-height: 125px;
       resize: vertical;
       line-height: 1.5;
+    }
+
+    .code-export {
+      font-family: Consolas, monospace !important;
+      font-size: 11.5px !important;
+      background: #050612 !important;
+      color: #93c5fd !important;
+      min-height: 110px !important;
     }
 
     @keyframes fadeDown {
@@ -291,15 +346,16 @@
 </head>
 <body>
 
-  <!-- Animated Starry Sky, Fireworks & Blooming Blue/Purple Tulips -->
   <canvas id="backdrop"></canvas>
 
-  <!-- Subtle Setup Controls (Top Right) -->
-  <div class="toolbar">
-    <label class="pill-btn" for="mediaUpload">+ Add Photos / Videos</label>
+  <!-- Subtle Firework Trigger (Always available to her) -->
+  <button class="pill-btn public-firework-btn" id="fireworkBtn">✨ Fireworks</button>
+
+  <!-- Secret Creator Toolbar (ONLY appears if URL ends with ?edit=true) -->
+  <div class="creator-toolbar" id="creatorToolbar">
+    <label class="pill-btn" for="mediaUpload">+ Preview Photos/Videos</label>
     <input type="file" id="mediaUpload" accept="image/*,video/*" multiple>
-    <button class="pill-btn" id="editMsgBtn">Edit My Note</button>
-    <button class="pill-btn" id="fireworkBtn">Launch Fireworks</button>
+    <button class="pill-btn" id="editMsgBtn">Edit Note & Song Link</button>
   </div>
 
   <div class="page-wrapper">
@@ -308,24 +364,30 @@
       <h1>Happy New Year, My Love</h1>
     </header>
 
+    <!-- Spotify / YouTube Song Player -->
+    <div class="music-dock" id="musicDock">
+      <div class="music-label">Our Song ♪</div>
+      <div id="musicFrameContainer" style="width:100%;"></div>
+    </div>
+
     <div class="main-grid">
-      <!-- Left Card: Your Personal Handwritten-Style Note -->
+      <!-- Personal Handwritten-Style Letter -->
       <section class="card">
         <div>
           <div class="letter-header">
-            <span class="letter-to" id="recipientDisplay">To my favorite person,</span>
+            <span class="letter-to" id="recipientDisplay">To my love,</span>
           </div>
           <div class="letter-body" id="messageDisplay"></div>
         </div>
         <div class="letter-sign" id="signatureDisplay">Forever yours ❤️</div>
       </section>
 
-      <!-- Right Card: Photos & Videos Memory Reel -->
+      <!-- Photos & Videos Memory Reel -->
       <section class="card">
         <div class="media-stage" id="mediaStage">
           <div class="media-placeholder">
             Blue & purple tulips are blooming below for you.<br><br>
-            Click <strong>"+ Add Photos / Videos"</strong> at the top right (or add your files in the code) to showcase your favorite moments together.
+            (Add your photos/videos in <code>DEFAULT_MEDIA</code> inside <code>index.html</code> so she sees them immediately!)
           </div>
         </div>
         <div class="media-caption" id="mediaCaption">Every moment with you is my favorite memory</div>
@@ -338,24 +400,41 @@
     </div>
   </div>
 
-  <!-- Live Note Editor Modal -->
+  <!-- Secret Creator Modal (Only accessible via ?edit=true) -->
   <div class="modal-backdrop" id="editorModal">
     <div class="modal-box">
-      <h3>Write Your Personal New Year Note</h3>
-      <input type="text" id="inputRecipient" placeholder="To (e.g., To my love,)">
+      <h3>Creator Settings (Only Visible to You)</h3>
+
+      <label>Spotify or YouTube Song Link</label>
+      <input type="text" id="inputSongUrl" placeholder="Paste https://open.spotify.com/track/... or https://youtu.be/...">
+
+      <label>Recipient Line</label>
+      <input type="text" id="inputRecipient" placeholder="To my love,">
+
+      <label>Your Personal New Year Message</label>
       <textarea id="inputMessage" placeholder="Write your personal message here..."></textarea>
-      <input type="text" id="inputSignature" placeholder="Sign off (e.g., Forever yours)">
-      <div style="display:flex; justify-content:flex-end; gap:10px;">
-        <button class="pill-btn" id="closeModalBtn">Cancel</button>
-        <button class="pill-btn" id="saveModalBtn">Save & Replay Note</button>
+
+      <label>Sign-Off</label>
+      <input type="text" id="inputSignature" placeholder="Forever yours ❤️">
+
+      <label>Copy & Paste into index.html (so your edits stay saved permanently on Vercel)</label>
+      <textarea class="code-export" id="codeExportBox" readonly></textarea>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:4px;">
+        <button class="pill-btn" id="copyConfigBtn">Copy Config</button>
+        <button class="pill-btn" id="closeModalBtn">Close</button>
+        <button class="pill-btn" id="saveModalBtn">Preview Changes</button>
       </div>
     </div>
   </div>
 
   <script>
     // =====================================================================
-    //  1. PERSONALIZE YOUR MESSAGE & MEDIA FILES HERE BEFORE DEPLOYING
+    //  YOUR PERMANENT SETTINGS (Edit these before uploading to Vercel!)
+    //  She will ONLY see what you save here—no edit buttons are shown to her.
     // =====================================================================
+    let SONG_LINK = ""; // Paste any Spotify track/playlist or YouTube link here!
+
     let PERSONAL_RECIPIENT = "To my love,";
     let PERSONAL_MESSAGE =
 `As another year comes to a close and a brand-new chapter begins, I just wanted to remind you how deeply grateful I am to have you in my life.
@@ -365,8 +444,8 @@ Every laugh, every late-night talk, and every quiet moment we shared this past y
 Here is to new adventures, endless happiness, and walking into 2027 hand in hand.`;
     let PERSONAL_SIGNATURE = "Always & forever yours ❤️";
 
-    // Put your photos & videos in the SAME folder as index.html on Vercel,
-    // then list them here so they load automatically when she/he opens the link!
+    // Put your photo & video files in the same folder as index.html on Vercel,
+    // and list their exact filenames below:
     const DEFAULT_MEDIA = [
       // { src: "photo1.jpg", type: "image", caption: "One of my favorite days with you" },
       // { src: "video1.mp4", type: "video", caption: "Laughing together into the new year" },
@@ -374,7 +453,68 @@ Here is to new adventures, endless happiness, and walking into 2027 hand in hand
     ];
     // =====================================================================
 
-    // Typewriter effect for your personal message
+    // Unlock edit controls ONLY if the URL has ?edit=true
+    const isCreatorMode = new URLSearchParams(window.location.search).get("edit") === "true";
+    if (isCreatorMode) {
+      document.getElementById("creatorToolbar").style.display = "flex";
+    }
+
+    // ---------------------------------------------------------------------
+    //  SPOTIFY & YOUTUBE LINK PARSER + EMBEDDER
+    // ---------------------------------------------------------------------
+    function parseSongEmbed(url) {
+      if (!url || !url.trim()) return null;
+      const clean = url.trim();
+
+      // Match Spotify links (track, album, playlist, episode)
+      const spotifyMatch = clean.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|album|playlist|episode)\/([a-zA-Z0-9]+)/);
+      if (spotifyMatch) {
+        const [, kind, id] = spotifyMatch;
+        return {
+          provider: "spotify",
+          embedUrl: `https://open.spotify.com/embed/${kind}/${id}?utm_source=generator&theme=0`,
+          height: kind === "track" ? 80 : 152
+        };
+      }
+
+      // Match YouTube links (youtube.com/watch?v=, youtu.be/, music.youtube.com, youtube.com/shorts/)
+      const ytMatch = clean.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (ytMatch) {
+        const videoId = ytMatch[1];
+        return {
+          provider: "youtube",
+          embedUrl: `https://www.youtube.com/embed/${videoId}?rel=0`,
+          height: 86
+        };
+      }
+
+      return null;
+    }
+
+    function renderMusicPlayer(url) {
+      const dock = document.getElementById("musicDock");
+      const container = document.getElementById("musicFrameContainer");
+      const parsed = parseSongEmbed(url);
+
+      if (!parsed) {
+        dock.style.display = "none";
+        container.innerHTML = "";
+        return;
+      }
+
+      dock.style.display = "flex";
+      container.innerHTML = `<iframe
+        src="${parsed.embedUrl}"
+        height="${parsed.height}"
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+        loading="lazy"></iframe>`;
+    }
+
+    renderMusicPlayer(SONG_LINK);
+
+    // ---------------------------------------------------------------------
+    //  TYPEWRITER LETTER + SECRET CREATOR MODAL
+    // ---------------------------------------------------------------------
     const recipientEl = document.getElementById("recipientDisplay");
     const messageEl = document.getElementById("messageDisplay");
     const signatureEl = document.getElementById("signatureDisplay");
@@ -390,36 +530,60 @@ Here is to new adventures, endless happiness, and walking into 2027 hand in hand
       typeTimer = setInterval(() => {
         messageEl.textContent += PERSONAL_MESSAGE.charAt(i);
         i++;
-        if (i >= PERSONAL_MESSAGE.length) {
-          clearInterval(typeTimer);
-        }
+        if (i >= PERSONAL_MESSAGE.length) clearInterval(typeTimer);
       }, 24);
     }
 
     playPersonalLetter();
 
-    // Live Note Editor Modal
-    const editorModal = document.getElementById("editorModal");
-    document.getElementById("editMsgBtn").addEventListener("click", () => {
-      document.getElementById("inputRecipient").value = PERSONAL_RECIPIENT;
-      document.getElementById("inputMessage").value = PERSONAL_MESSAGE;
-      document.getElementById("inputSignature").value = PERSONAL_SIGNATURE;
-      editorModal.style.display = "flex";
-    });
-    document.getElementById("closeModalBtn").addEventListener("click", () => {
-      editorModal.style.display = "none";
-    });
-    document.getElementById("saveModalBtn").addEventListener("click", () => {
-      PERSONAL_RECIPIENT = document.getElementById("inputRecipient").value || PERSONAL_RECIPIENT;
-      PERSONAL_MESSAGE = document.getElementById("inputMessage").value || PERSONAL_MESSAGE;
-      PERSONAL_SIGNATURE = document.getElementById("inputSignature").value || PERSONAL_SIGNATURE;
-      editorModal.style.display = "none";
-      playPersonalLetter();
-    });
+    function updateExportCode() {
+      const escapedMsg = PERSONAL_MESSAGE.replace(/`/g, "\\`");
+      document.getElementById("codeExportBox").value =
+`let SONG_LINK = ${JSON.stringify(SONG_LINK)};
+let PERSONAL_RECIPIENT = ${JSON.stringify(PERSONAL_RECIPIENT)};
+let PERSONAL_MESSAGE = \`${escapedMsg}\`;
+let PERSONAL_SIGNATURE = ${JSON.stringify(PERSONAL_SIGNATURE)};`;
+    }
 
-    // =====================================================================
-    //  2. PHOTOS & VIDEOS GALLERY CONTROLLER
-    // =====================================================================
+    const editorModal = document.getElementById("editorModal");
+    if (isCreatorMode) {
+      document.getElementById("editMsgBtn").addEventListener("click", () => {
+        document.getElementById("inputSongUrl").value = SONG_LINK;
+        document.getElementById("inputRecipient").value = PERSONAL_RECIPIENT;
+        document.getElementById("inputMessage").value = PERSONAL_MESSAGE;
+        document.getElementById("inputSignature").value = PERSONAL_SIGNATURE;
+        updateExportCode();
+        editorModal.style.display = "flex";
+      });
+
+      document.getElementById("closeModalBtn").addEventListener("click", () => {
+        editorModal.style.display = "none";
+      });
+
+      document.getElementById("saveModalBtn").addEventListener("click", () => {
+        SONG_LINK = document.getElementById("inputSongUrl").value.trim();
+        PERSONAL_RECIPIENT = document.getElementById("inputRecipient").value || PERSONAL_RECIPIENT;
+        PERSONAL_MESSAGE = document.getElementById("inputMessage").value || PERSONAL_MESSAGE;
+        PERSONAL_SIGNATURE = document.getElementById("inputSignature").value || PERSONAL_SIGNATURE;
+        renderMusicPlayer(SONG_LINK);
+        playPersonalLetter();
+        updateExportCode();
+      });
+
+      document.getElementById("copyConfigBtn").addEventListener("click", () => {
+        const box = document.getElementById("codeExportBox");
+        box.select();
+        navigator.clipboard.writeText(box.value);
+        document.getElementById("copyConfigBtn").textContent = "Copied!";
+        setTimeout(() => {
+          document.getElementById("copyConfigBtn").textContent = "Copy Config";
+        }, 1800);
+      });
+    }
+
+    // ---------------------------------------------------------------------
+    //  PHOTOS & VIDEOS GALLERY
+    // ---------------------------------------------------------------------
     let mediaItems = [...DEFAULT_MEDIA];
     let currentIdx = 0;
     const mediaStage = document.getElementById("mediaStage");
@@ -454,28 +618,28 @@ Here is to new adventures, endless happiness, and walking into 2027 hand in hand
       mediaCounter.textContent = `${currentIdx + 1} / ${mediaItems.length}`;
     }
 
-    if (mediaItems.length > 0) {
-      renderMediaItem(0);
-    }
+    if (mediaItems.length > 0) renderMediaItem(0);
 
     document.getElementById("prevMedia").addEventListener("click", () => renderMediaItem(currentIdx - 1));
     document.getElementById("nextMedia").addEventListener("click", () => renderMediaItem(currentIdx + 1));
 
-    document.getElementById("mediaUpload").addEventListener("change", (e) => {
-      const files = Array.from(e.target.files);
-      if (!files.length) return;
-      mediaItems = files.map((file, idx) => ({
-        src: URL.createObjectURL(file),
-        type: file.type.startsWith("video/") ? "video" : "image",
-        caption: `Memory #${idx + 1} — Into the New Year with you`
-      }));
-      renderMediaItem(0);
-      spawnFirework(width * 0.5, height * 0.28);
-    });
+    if (isCreatorMode) {
+      document.getElementById("mediaUpload").addEventListener("change", (e) => {
+        const files = Array.from(e.target.files);
+        if (!files.length) return;
+        mediaItems = files.map((file, idx) => ({
+          src: URL.createObjectURL(file),
+          type: file.type.startsWith("video/") ? "video" : "image",
+          caption: `Memory #${idx + 1} — Into the New Year with you`
+        }));
+        renderMediaItem(0);
+        spawnFirework(width * 0.5, height * 0.28);
+      });
+    }
 
-    // =====================================================================
-    //  3. BOTANICAL BLUE & PURPLE TULIPS + STARRY FIREWORKS CANVAS
-    // =====================================================================
+    // ---------------------------------------------------------------------
+    //  BLUE & PURPLE TULIPS + STARRY FIREWORKS CANVAS
+    // ---------------------------------------------------------------------
     const canvas = document.getElementById("backdrop");
     const ctx = canvas.getContext("2d");
     let width, height, dpr;
@@ -492,12 +656,10 @@ Here is to new adventures, endless happiness, and walking into 2027 hand in hand
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
       buildGarden();
     }
 
     function buildGarden() {
-      // Twinkling stars
       stars = Array.from({ length: 95 }, () => ({
         x: Math.random() * width,
         y: Math.random() * height * 0.72,
@@ -505,7 +667,6 @@ Here is to new adventures, endless happiness, and walking into 2027 hand in hand
         phase: Math.random() * Math.PI * 2
       }));
 
-      // Row of blooming sapphire-blue and royal-purple tulips along the bottom
       const count = Math.max(9, Math.floor(width / 82));
       tulips = [];
       for (let i = 0; i < count; i++) {
@@ -517,14 +678,12 @@ Here is to new adventures, endless happiness, and walking into 2027 hand in hand
           scale: 0.85 + Math.random() * 0.35,
           phase: Math.random() * Math.PI * 2,
           bloomDelay: i * 0.08,
-          // Rich sapphire blue vs royal violet/purple palettes
           palette: isBlue
             ? { outer: "#1d4ed8", mid: "#3b82f6", inner: "#93c5fd", glow: "rgba(59, 130, 246, 0.35)" }
             : { outer: "#6b21a8", mid: "#9333ea", inner: "#d8b4fe", glow: "rgba(168, 85, 247, 0.35)" }
         });
       }
 
-      // Gentle drifting blue & purple petals
       floatingPetals = Array.from({ length: 22 }, (_, i) => ({
         x: Math.random() * width,
         y: Math.random() * height,
@@ -567,7 +726,6 @@ Here is to new adventures, endless happiness, and walking into 2027 hand in hand
       const topX = baseX + sway * 18 * bloomProgress;
       const topY = baseY - currentH;
 
-      // 1. Curved botanical stem
       ctx.save();
       ctx.strokeStyle = "#15803d";
       ctx.lineWidth = 4 * t.scale;
@@ -577,11 +735,9 @@ Here is to new adventures, endless happiness, and walking into 2027 hand in hand
       ctx.quadraticCurveTo(baseX + sway * 6, baseY - currentH * 0.5, topX, topY);
       ctx.stroke();
 
-      // 2. Gracefully arching tulip leaves
       const leafProgress = Math.max(0, Math.min(1, (bloomProgress - 0.2) / 0.8));
       if (leafProgress > 0) {
         ctx.fillStyle = "#166534";
-        // Left leaf
         ctx.beginPath();
         ctx.moveTo(baseX, baseY - 12);
         ctx.quadraticCurveTo(
@@ -593,7 +749,6 @@ Here is to new adventures, endless happiness, and walking into 2027 hand in hand
         ctx.quadraticCurveTo(baseX - 8 * t.scale, baseY - currentH * 0.35, baseX, baseY - 8);
         ctx.fill();
 
-        // Right leaf
         ctx.fillStyle = "#15803d";
         ctx.beginPath();
         ctx.moveTo(baseX, baseY - 18);
@@ -607,13 +762,11 @@ Here is to new adventures, endless happiness, and walking into 2027 hand in hand
         ctx.fill();
       }
 
-      // 3. Layered Blue / Purple Tulip Cup
       const flowerScale = t.scale * Math.max(0.1, bloomProgress);
       ctx.translate(topX, topY);
       ctx.rotate(sway * 0.18);
       ctx.scale(flowerScale, flowerScale);
 
-      // Soft ambient glow behind the bloom
       const glow = ctx.createRadialGradient(0, -18, 4, 0, -18, 44);
       glow.addColorStop(0, t.palette.glow);
       glow.addColorStop(1, "rgba(0,0,0,0)");
@@ -622,7 +775,6 @@ Here is to new adventures, endless happiness, and walking into 2027 hand in hand
       ctx.arc(0, -18, 44, 0, Math.PI * 2);
       ctx.fill();
 
-      // Back/Inner highlight petal
       ctx.fillStyle = t.palette.inner;
       ctx.beginPath();
       ctx.moveTo(0, 2);
@@ -630,7 +782,6 @@ Here is to new adventures, endless happiness, and walking into 2027 hand in hand
       ctx.bezierCurveTo(10, -34, 14, -10, 0, 2);
       ctx.fill();
 
-      // Left outer petal
       ctx.fillStyle = t.palette.outer;
       ctx.beginPath();
       ctx.moveTo(-2, 4);
@@ -638,14 +789,13 @@ Here is to new adventures, endless happiness, and walking into 2027 hand in hand
       ctx.bezierCurveTo(-2, -26, -2, -10, -2, 4);
       ctx.fill();
 
-      // Right outer petal
+      ctx.fillStyle = t.palette.outer;
       ctx.beginPath();
       ctx.moveTo(2, 4);
       ctx.bezierCurveTo(24, -4, 22, -28, 8, -38);
       ctx.bezierCurveTo(2, -26, 2, -10, 2, 4);
       ctx.fill();
 
-      // Center front petal (cupped tulip silhouette)
       const petalGrad = ctx.createLinearGradient(0, -40, 0, 4);
       petalGrad.addColorStop(0, t.palette.inner);
       petalGrad.addColorStop(0.45, t.palette.mid);
@@ -669,7 +819,6 @@ Here is to new adventures, endless happiness, and walking into 2027 hand in hand
 
       ctx.clearRect(0, 0, width, height);
 
-      // 1. Twinkling Stars
       stars.forEach(s => {
         const alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(elapsed * 2.2 + s.phase));
         ctx.fillStyle = `rgba(224, 231, 255, ${alpha})`;
@@ -678,7 +827,6 @@ Here is to new adventures, endless happiness, and walking into 2027 hand in hand
         ctx.fill();
       });
 
-      // 2. Occasional Gentle New Year Fireworks
       if (elapsed - lastAutoFirework > 3.6) {
         lastAutoFirework = elapsed;
         spawnFirework(width * (0.2 + Math.random() * 0.6), height * (0.12 + Math.random() * 0.24));
@@ -688,7 +836,7 @@ Here is to new adventures, endless happiness, and walking into 2027 hand in hand
         sparks.forEach(p => {
           p.x += p.vx;
           p.y += p.vy;
-          p.vy += 0.03; // gentle gravity
+          p.vy += 0.03;
           p.life -= 0.016;
           if (p.life > 0) {
             ctx.globalAlpha = p.life;
@@ -704,7 +852,6 @@ Here is to new adventures, endless happiness, and walking into 2027 hand in hand
         .map(sparks => sparks.filter(p => p.life > 0))
         .filter(sparks => sparks.length > 0);
 
-      // 3. Drifting Blue & Purple Tulip Petals
       floatingPetals.forEach(p => {
         p.x += p.vx + Math.sin(elapsed + p.angle) * 0.25;
         p.y += p.vy;
@@ -723,7 +870,6 @@ Here is to new adventures, endless happiness, and walking into 2027 hand in hand
         ctx.restore();
       });
 
-      // 4. Blooming Blue & Purple Tulips Garden
       tulips.forEach(t => {
         const rawBloom = Math.max(0, Math.min(1, (elapsed - t.bloomDelay) / 1.8));
         const easeBloom = 1 - Math.pow(1 - rawBloom, 3);
